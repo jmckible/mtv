@@ -1,0 +1,15 @@
+<header class="site-header">
+  <h1><%= link_to "MTV", root_path %></h1>
+</header>
+
+<div class="add-playlist">
+  <h2>Add a Playlist</h2>
+
+  <%= form_with model: @playlist, class: "playlist-form" do |f| %>
+    <div class="field">
+      <%= f.text_field :youtube_url, placeholder: "Paste YouTube playlist URL...", autofocus: true %>
+    </div>
+
+    <%= f.submit "Import", class: "btn" %>
+  <% end %>
+</div>

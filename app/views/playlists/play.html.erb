@@ -1,0 +1,19 @@
+<div class="player-container"
+     data-controller="player"
+     data-player-videos-value="<%= @playlist.videos.map { |v|
+       { id: v.youtube_video_id, dbId: v.id, title: v.title, artist: v.artist, duration: v.duration_seconds, thumbnail: v.thumbnail_url }
+     }.to_json %>"
+     data-player-return-url-value="<%= root_path %>"
+     data-player-shuffle-value="<%= params[:shuffle] == 'true' %>"
+     data-player-playlist-id-value="<%= @playlist.id %>">
+
+  <div data-player-target="video" class="player-video"></div>
+  <video data-player-target="nativeVideo" class="player-native-video" playsinline autoplay controls x-webkit-airplay="allow" airplay="allow" style="display: none;"></video>
+
+  <button class="player-exit" data-action="player#exit" aria-label="Exit player">&times;</button>
+
+  <div class="chyron" data-player-target="chyron">
+    <p class="chyron-line chyron-artist" data-player-target="artist"></p>
+    <p class="chyron-line chyron-title" data-player-target="title"></p>
+  </div>
+</div>
