@@ -1,6 +1,6 @@
 %header.site-header
-  %h1= link_to image_tag('/icon-512.png', alt: 'MTV', height: 40), root_path
-  = link_to 'Add Playlist', new_playlist_path, class: 'btn'
+  %h1= link_to image_tag('/icon-512.png', alt: 'MTV', height: 40), :root
+  = link_to 'Add Playlist', [:new, :playlist], class: 'btn'
 
 - if @playlists.any?
   .playlist-grid

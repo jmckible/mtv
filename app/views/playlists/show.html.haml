@@ -1,5 +1,5 @@
 %header.site-header
-  %h1= link_to image_tag('/icon-512.png', alt: 'MTV', height: 40), root_path
+  %h1= link_to image_tag('/icon-512.png', alt: 'MTV', height: 40), :root
 
 .playlist-hero-banner
   - if @playlist.thumbnail_url
@@ -8,7 +8,7 @@
     %h2= @playlist.title
     %p= pluralize(@playlist.videos_count, 'video')
     .playlist-actions
-      = link_to play_playlist_path(@playlist), class: 'play-button' do
+      = link_to [:play, @playlist], class: 'play-button' do
         = play_icon
         %span Play
       = link_to play_playlist_path(@playlist, shuffle: true), class: 'play-button' do
@@ -21,13 +21,13 @@
           = link_to "https://www.youtube.com/playlist?list=#{@playlist.youtube_playlist_id}", target: '_blank', rel: 'noopener', class: 'kebab-menu-item' do
             = youtube_icon
             View on YouTube
-          = button_to sync_playlist_path(@playlist), class: 'kebab-menu-item' do
+          = button_to [:sync, @playlist], class: 'kebab-menu-item' do
             = refresh_icon
             Sync
-          = button_to enrich_playlist_path(@playlist), class: 'kebab-menu-item' do
+          = button_to [:enrich, @playlist], class: 'kebab-menu-item' do
             = article_icon
             Enrich Metadata
-          = button_to clear_cache_playlist_path(@playlist), class: 'kebab-menu-item' do
+          = button_to [:clear_cache, @playlist], class: 'kebab-menu-item' do
             = refresh_icon
             Clear Cache
           = button_to @playlist, method: :delete, class: 'kebab-menu-item danger', data: { turbo_confirm: 'Delete this playlist?' } do
@@ -58,9 +58,9 @@
           %button.kebab-menu-trigger{type: 'button', aria_label: 'More options'}
             = kebab_icon
           .kebab-menu-dropdown
-            = link_to edit_playlist_video_path(@playlist, video), class: 'kebab-menu-item' do
+            = link_to [:edit, @playlist, video], class: 'kebab-menu-item' do
               = edit_icon
               Edit
-            = button_to reprocess_playlist_video_path(@playlist, video), class: 'kebab-menu-item' do
+            = button_to [:reprocess, @playlist, video], class: 'kebab-menu-item' do
               = refresh_icon
               Reprocess

@@ -1,4 +1,4 @@
-.player-container{data: { controller: 'player', player_videos_value: @playlist.videos.map { |v| { id: v.youtube_video_id, dbId: v.id, title: v.title, artist: v.artist, album: v.album, duration: v.duration_seconds, thumbnail: v.thumbnail_url } }.to_json, player_return_url_value: root_path, player_shuffle_value: params[:shuffle] == 'true', player_playlist_id_value: @playlist.id, player_start_index_value: params[:start].to_i, action: 'click->player#toggleControls' }}
+.player-container{data: { controller: 'player', player_videos_value: @playlist.videos.map { |v| { id: v.youtube_video_id, dbId: v.id, title: v.title, artist: v.artist, album: v.album, duration: v.duration_seconds, thumbnail: v.thumbnail_url } }.to_json, player_return_url_value: url_for(:root), player_shuffle_value: params[:shuffle] == 'true', player_playlist_id_value: @playlist.id, player_start_index_value: params[:start].to_i, action: 'click->player#toggleControls' }}
 
   .player-video{data: { player_target: 'video' }}
   %video.player-native-video{data: { player_target: 'nativeVideo' }, playsinline: true, autoplay: true, x_webkit_airplay: 'allow', airplay: 'allow', style: 'display: none;'}

@@ -57,6 +57,7 @@ After editing files, run the appropriate linter:
 
 - Single quotes for value strings (double quotes only for interpolation)
 - Use underscores for hyphenated attributes (`aria_label:` not `'aria-label':`)
+- Prefer array syntax for resource paths (`[:play, @playlist]` not `play_playlist_path(@playlist)`)
 
 ### Architecture Preferences
 
