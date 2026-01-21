@@ -1,0 +1,1 @@
+--publish 3300:80 --log-opt max-size=10m

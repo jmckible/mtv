@@ -5,36 +5,27 @@ service: mtv
 image: mtv
 
 # Deploy to these servers.
+# Use Tailscale hostname for deployment from anywhere on your tailnet
 servers:
   web:
-    - 192.168.0.1
+    - dell.hummingbird-ostrich.ts.net
   # job:
   #   hosts:
   #     - 192.168.0.1
   #   cmd: bin/jobs
 
-# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
-# If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
-#
-# Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
-#
-# Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
-#
-# proxy:
-#   ssl: true
-#   host: app.example.com
+# Use port 3000 for production (Tailscale Serve uses 80/443 for dev)
+proxy:
+  host: dell.hummingbird-ostrich.ts.net
+  app_port: 80
 
 # Where you keep your container images.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
-
-  # Needed for authenticated registries.
-  # username: your-user
-
-  # Always use an access token rather than real password when possible.
-  # password:
-  #   - KAMAL_REGISTRY_PASSWORD
+  # Local registry accessible via Tailscale
+  server: dell.hummingbird-ostrich.ts.net:5555
+  username: anonymous
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
 # Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
@@ -66,10 +57,11 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
-# Use a persistent storage volume for sqlite database files and local Active Storage files.
+# Use persistent storage volumes for sqlite database files and processed videos.
 # Recommended to change this to a mounted volume path that is backed up off server.
 volumes:
   - "mtv_storage:/rails/storage"
+  - "mtv_videos:/rails/public/videos"
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
@@ -92,8 +84,8 @@ builder:
   #   - RAILS_MASTER_KEY
 
 # Use a different ssh user than root
-# ssh:
-#   user: app
+ssh:
+  user: jmckible
 
 # Use accessory services (secrets come from .kamal/secrets).
 # accessories:
