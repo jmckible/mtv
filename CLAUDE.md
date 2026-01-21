@@ -19,9 +19,14 @@ Local production deployment via Kamal to `dell.hummingbird-ostrich.ts.net:3300`.
 
 ```bash
 kamal deploy             # Deploy latest committed code
-kamal logs               # Tail production logs
+kamal logs               # Tail production logs (follows forever, use Ctrl+C to stop)
 kamal console            # Rails console in production
 kamal shell              # Bash shell in container
+```
+
+To get a snapshot of recent logs without following:
+```bash
+ssh dell.hummingbird-ostrich.ts.net "docker logs mtv-web-latest --tail 100"
 ```
 
 Kamal builds from the current branch's latest commit (uncommitted changes are ignored). Requires local Docker registry running on port 5555.
