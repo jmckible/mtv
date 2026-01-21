@@ -28,7 +28,7 @@ Rails.application.configure do
 
   # Long cache headers for processed videos (cache-busted via query param)
   config.middleware.insert_before ActionDispatch::Static, Rack::Static,
-    urls: ["/videos"],
+    urls: ["/rendered"],
     root: "public",
     header_rules: [[:all, { "cache-control" => "public, max-age=#{1.year.to_i}" }]]
 

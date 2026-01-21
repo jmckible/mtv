@@ -15,7 +15,7 @@ class StreamsController < ApplicationController
 
     # Redirect to static file (proper range request support)
     # Query param busts browser cache when video is reprocessed
-    redirect_to "/videos/#{video.output_filename}?v=#{video.updated_at.to_i}", allow_other_host: false
+    redirect_to "/rendered/#{video.output_filename}?v=#{video.updated_at.to_i}", allow_other_host: false
   rescue Video::Processable::ProcessingError, YouTube::Stream::Error => e
     render json: { error: e.message }, status: :service_unavailable
   end

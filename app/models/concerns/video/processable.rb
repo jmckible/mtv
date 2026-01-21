@@ -3,7 +3,7 @@ require "open3"
 module Video::Processable
   extend ActiveSupport::Concern
 
-  STORAGE_DIR = Rails.public_path.join("videos")
+  STORAGE_DIR = Rails.public_path.join("rendered")
 
   class ProcessingError < StandardError; end
 

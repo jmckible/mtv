@@ -8,10 +8,10 @@
     %h2= @playlist.title
     %p= pluralize(@playlist.videos_count, 'video')
     .playlist-actions
-      = link_to play_path(@playlist.videos.first), class: 'play-button' do
+      = link_to play_path(@playlist.videos.first), class: 'play-button', data: { turbo_prefetch: false } do
         = play_icon
         %span Play
-      = link_to play_path(@playlist.videos.first, shuffle: true), class: 'play-button' do
+      = link_to play_path(@playlist.videos.first, shuffle: true), class: 'play-button', data: { turbo_prefetch: false } do
         = shuffle_icon
 
       .kebab-menu
@@ -38,10 +38,10 @@
   .video-list
     - @playlist.videos.each do |video|
       .video-item
-        = link_to play_path(video), class: 'video-position-link', title: 'Play from here' do
+        = link_to play_path(video), class: 'video-position-link', title: 'Play from here', data: { turbo_prefetch: false } do
           %span.video-position-number= video.position + 1
           = play_icon(css_class: 'video-position-play')
-        = link_to play_path(video), class: 'video-item-link' do
+        = link_to play_path(video), class: 'video-item-link', data: { turbo_prefetch: false } do
           - if video.thumbnail_url
             = image_tag video.thumbnail_url, class: 'thumbnail-small'
           .video-info

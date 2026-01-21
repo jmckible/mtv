@@ -33,7 +33,7 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
-/public/videos/
+/public/rendered/
 
 # Node modules for eslint
 /node_modules/
