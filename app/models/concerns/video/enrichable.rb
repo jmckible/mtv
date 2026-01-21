@@ -18,7 +18,7 @@ module Video::Enrichable
 
     parsed = YoutubeDescriptionParser.new(description).parse
 
-    self.album = parsed[:album] if parsed[:album].present? && !album_overridden?
+    self.album    = parsed[:album]    if parsed[:album].present?    && !album_overridden?
     self.director = parsed[:director] if parsed[:director].present? && !director_overridden?
   end
 

@@ -47,9 +47,9 @@ class VideosController < ApplicationController
   end
 
   def set_override_flags
-    @video.title_overridden = true if params[:video][:title] != @video.title
-    @video.artist_overridden = true if params[:video][:artist] != @video.artist
-    @video.album_overridden = true if params[:video][:album] != @video.album
+    @video.title_overridden    = true if params[:video][:title]    != @video.title
+    @video.artist_overridden   = true if params[:video][:artist]   != @video.artist
+    @video.album_overridden    = true if params[:video][:album]    != @video.album
     @video.director_overridden = true if params[:video][:director] != @video.director
   end
 

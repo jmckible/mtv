@@ -60,12 +60,12 @@ module Playlist::Importable
       video = videos.find_or_initialize_by youtube_video_id: yt_video.youtube_video_id
       details = video_details[yt_video.youtube_video_id]
 
-      video.title = yt_video.title unless video.title_overridden?
-      video.artist = yt_video.artist unless video.artist_overridden?
-      video.thumbnail_url = yt_video.thumbnail_url
-      video.position = index
+      video.title            = yt_video.title         unless video.title_overridden?
+      video.artist           = yt_video.artist        unless video.artist_overridden?
+      video.thumbnail_url    = yt_video.thumbnail_url
+      video.position         = index
       video.duration_seconds = details&.duration_seconds
-      video.description = details&.description
+      video.description      = details&.description
 
       is_new = video.new_record?
       video.save!

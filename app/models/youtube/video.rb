@@ -25,11 +25,11 @@ class YouTube::Video
   end
 
   def initialize(youtube_video_id:, title: nil, artist: nil, thumbnail_url: nil, duration_seconds: nil, description: nil)
-    @youtube_video_id = youtube_video_id
-    @title = title
-    @artist = artist
-    @thumbnail_url = thumbnail_url
-    @duration_seconds = duration_seconds
-    @description = description
+    @youtube_video_id  = youtube_video_id
+    @title             = title
+    @artist            = artist
+    @thumbnail_url     = thumbnail_url
+    @duration_seconds  = duration_seconds
+    @description       = description
   end
 end

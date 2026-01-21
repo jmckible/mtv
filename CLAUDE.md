@@ -52,6 +52,7 @@ After editing files, run the appropriate linter:
 - Omit parentheses when unambiguous: `client.playlist youtube_playlist_id`
 - `snake_case` for methods/variables, `CamelCase` for classes
 - ActiveRecord: prefer range syntax over string substitution (`where(position: (n+1)..)` not `where('position > ?', n)`)
+- Align control elements (`=`, `!=`, braces, block params) when consecutive lines share similar patterns
 
 ### JavaScript
 
