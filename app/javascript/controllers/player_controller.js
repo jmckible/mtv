@@ -264,7 +264,10 @@ export default class extends Controller {
     const video = this.currentVideo
     if (!video || !video.duration) return
 
-    this.clearTimeouts()
+    if (this.endChyronTimeout) {
+      clearTimeout(this.endChyronTimeout)
+      this.endChyronTimeout = null
+    }
 
     const showTime = (video.duration - 10) * 1000
     if (showTime > 0) {
