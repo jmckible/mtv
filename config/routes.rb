@@ -3,6 +3,7 @@ Rails.application.routes.draw do
 
   resources :playlists, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     member do
+      patch :play
       post :sync
       post :enrich
       post :clear_cache

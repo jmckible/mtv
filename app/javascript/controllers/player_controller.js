@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { patch } from '@rails/request.js'
 
 export default class extends Controller {
   static targets = ['video', 'nativeVideo', 'chyron', 'title', 'artist', 'album', 'loading', 'loadingText',
@@ -62,6 +63,7 @@ export default class extends Controller {
     // Video event listeners
     this.nativeVideoTarget.addEventListener('ended', () => this.playNext())
     this.nativeVideoTarget.addEventListener('playing', () => {
+      this.markPlaylistPlayed()
       this.scheduleEndChyron()
       this.updatePlayPauseButton()
     })
@@ -217,6 +219,7 @@ export default class extends Controller {
   onStateChange(event) {
     switch (event.data) {
     case YT.PlayerState.PLAYING:
+      this.markPlaylistPlayed()
       this.scheduleEndChyron()
       break
     case YT.PlayerState.ENDED:
@@ -283,6 +286,12 @@ export default class extends Controller {
         this.showChyron()
       }, showTime)
     }
+  }
+
+  markPlaylistPlayed() {
+    if (this.playlistMarkedPlayed) return
+    this.playlistMarkedPlayed = true
+    patch(`/playlists/${this.playlistIdValue}/play`)
   }
 
   clearTimeouts() {

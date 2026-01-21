@@ -26,6 +26,13 @@ class PlaylistsController < ApplicationController
     end
   end
 
+  def play
+    @playlist = Playlist.find params[:id]
+    return if fresh_when @playlist
+    @playlist.touch :last_played_at
+    head :ok
+  end
+
   def sync
     @playlist = Playlist.find params[:id]
     @playlist.sync
