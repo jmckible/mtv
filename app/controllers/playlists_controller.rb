@@ -1,10 +1,12 @@
 class PlaylistsController < ApplicationController
   def index
     @playlists = Playlist.where("videos_count > 0").order(Arel.sql("last_played_at DESC NULLS LAST"))
+    fresh_when @playlists
   end
 
   def show
     @playlist = Playlist.find(params[:id])
+    fresh_when @playlist
   end
 
   def new
