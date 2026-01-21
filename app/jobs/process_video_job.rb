@@ -5,15 +5,13 @@ class ProcessVideoJob < ApplicationJob
     video = Video.find_by(id: video_id)
     return unless video
 
-    processor = VideoProcessor.new(video)
-
     # Skip if already processed
-    return if video.processed_path.present? && File.exist?(processor.output_path)
+    return if video.processed? && File.exist?(video.output_path)
 
     Rails.logger.info "Background processing video #{video.id}: #{video.title}"
-    processor.process!
+    video.process!
     Rails.logger.info "Finished processing video #{video.id}"
-  rescue => e
+  rescue StandardError => e
     Rails.logger.error "Failed to process video #{video_id}: #{e.message}"
   end
 end

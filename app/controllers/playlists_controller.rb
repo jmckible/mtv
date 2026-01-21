@@ -1,6 +1,6 @@
 class PlaylistsController < ApplicationController
   def index
-    @playlists = Playlist.where("videos_count > 0").order(created_at: :desc)
+    @playlists = Playlist.where("videos_count > 0").order(Arel.sql("last_played_at DESC NULLS LAST"))
   end
 
   def show
@@ -15,25 +15,26 @@ class PlaylistsController < ApplicationController
     youtube_url = params[:playlist][:youtube_url]
 
     begin
-      @playlist = YoutubePlaylistImporter.new(youtube_url).import
+      @playlist = Playlist.import_from_youtube(youtube_url)
       redirect_to @playlist, notice: "Playlist imported successfully."
-    rescue => e
+    rescue StandardError => e
       @playlist = Playlist.new
       flash.now[:alert] = "Import failed: #{e.message}"
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
   def play
     @playlist = Playlist.find(params[:id])
+    @playlist.touch(:last_played_at)
     render layout: "player"
   end
 
   def sync
     @playlist = Playlist.find(params[:id])
-    YoutubePlaylistImporter.new(@playlist.youtube_playlist_id).import
+    @playlist.sync_from_youtube
     redirect_to @playlist, notice: "Playlist synced from YouTube."
-  rescue => e
+  rescue StandardError => e
     redirect_to @playlist, alert: "Sync failed: #{e.message}"
   end
 
@@ -57,8 +58,8 @@ class PlaylistsController < ApplicationController
     cleared = 0
 
     @playlist.videos.where.not(processed_path: nil).find_each do |video|
-      path = VideoProcessor::STORAGE_DIR.join(video.processed_path)
-      FileUtils.rm_f(path) if File.exist?(path)
+      path = Video::Processable::STORAGE_DIR.join(video.processed_path)
+      FileUtils.rm_f(path)
       video.update_column(:processed_path, nil)
       cleared += 1
     end

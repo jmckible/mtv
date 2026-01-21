@@ -1,4 +1,4 @@
-class InvidiousClient
+class YtDlpClient
   class Error < StandardError; end
 
   def initialize(youtube_video_id)

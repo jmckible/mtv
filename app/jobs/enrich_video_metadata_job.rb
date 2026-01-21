@@ -5,8 +5,8 @@ class EnrichVideoMetadataJob < ApplicationJob
     video = Video.find_by(id: video_id)
     return unless video
 
-    VideoMetadataEnricher.new(video).enrich!
-  rescue => e
+    video.enrich!
+  rescue StandardError => e
     Rails.logger.error "Failed to enrich metadata for video #{video_id}: #{e.message}"
   end
 end

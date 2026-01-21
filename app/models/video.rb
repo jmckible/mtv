@@ -1,4 +1,7 @@
 class Video < ApplicationRecord
+  include Video::Processable
+  include Video::Enrichable
+
   belongs_to :playlist, counter_cache: true
 
   validates :title, presence: true

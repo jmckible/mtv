@@ -1,10 +1,9 @@
 class StreamsController < ApplicationController
   def show
     video = Video.find(params[:id])
-    processor = VideoProcessor.new(video)
 
     # Check if ready
-    unless video.processed_path.present? && File.exist?(processor.output_path)
+    unless video.processed? && File.exist?(video.output_path)
       # Queue for processing if not already queued
       ProcessVideoJob.perform_later(video.id)
       render json: { status: "processing" }, status: :accepted
@@ -15,16 +14,15 @@ class StreamsController < ApplicationController
     queue_next_video(video)
 
     # Redirect to static file (proper range request support)
-    redirect_to "/videos/#{processor.output_filename}", allow_other_host: false
-  rescue VideoProcessor::Error, InvidiousClient::Error => e
+    redirect_to "/videos/#{video.output_filename}", allow_other_host: false
+  rescue Video::Processable::ProcessingError, YtDlpClient::Error => e
     render json: { error: e.message }, status: :service_unavailable
   end
 
   def status
     video = Video.find(params[:id])
-    processor = VideoProcessor.new(video)
 
-    if video.processed_path.present? && File.exist?(processor.output_path)
+    if video.processed? && File.exist?(video.output_path)
       render json: { status: "ready" }
     else
       render json: { status: "processing" }
@@ -42,8 +40,7 @@ class StreamsController < ApplicationController
     return unless next_video
 
     # Skip if already processed
-    processor = VideoProcessor.new(next_video)
-    return if next_video.processed_path.present? && File.exist?(processor.output_path)
+    return if next_video.processed? && File.exist?(next_video.output_path)
 
     ProcessVideoJob.perform_later(next_video.id)
   end

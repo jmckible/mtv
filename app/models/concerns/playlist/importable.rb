@@ -1,34 +1,53 @@
 require "net/http"
 require "json"
 
-class YoutubePlaylistImporter
-  BASE_URL = "https://www.googleapis.com/youtube/v3"
+module Playlist::Importable
+  extend ActiveSupport::Concern
 
-  def initialize(playlist_url_or_id, api_key: Rails.application.credentials.youtube_api_key)
-    @playlist_id = extract_playlist_id(playlist_url_or_id)
-    @api_key = api_key
+  YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
+
+  included do
+    class_attribute :youtube_api_key, default: -> { Rails.application.credentials.youtube_api_key }
   end
 
-  def import
+  class_methods do
+    def import_from_youtube(url_or_id)
+      playlist_id = extract_playlist_id(url_or_id)
+      playlist = find_or_initialize_by(youtube_playlist_id: playlist_id)
+      playlist.sync_from_youtube
+      playlist
+    end
+
+    private
+
+    def extract_playlist_id(url_or_id)
+      return url_or_id unless url_or_id.include?("youtube.com") || url_or_id.include?("youtu.be")
+
+      uri = URI.parse(url_or_id)
+      params = URI.decode_www_form(uri.query || "").to_h
+      params["list"] || url_or_id
+    end
+  end
+
+  def sync_from_youtube
     playlist_data = fetch_playlist_details
     videos_data = fetch_all_playlist_items
-    video_details = fetch_video_details(videos_data.map { |v| v[:youtube_video_id] })
+    video_details = fetch_video_details(videos_data.pluck(:youtube_video_id))
 
-    playlist = Playlist.find_or_initialize_by(youtube_playlist_id: @playlist_id)
-    playlist.title = playlist_data[:title]
-    playlist.thumbnail_url = playlist_data[:thumbnail_url]
-    playlist.save!
+    self.title = playlist_data[:title]
+    self.thumbnail_url = playlist_data[:thumbnail_url]
+    save!
 
     # Track which video IDs are in the current playlist
-    current_video_ids = videos_data.map { |v| v[:youtube_video_id] }
+    current_video_ids = videos_data.pluck(:youtube_video_id)
 
     # Remove videos no longer in the playlist
-    playlist.videos.where.not(youtube_video_id: current_video_ids).destroy_all
+    videos.where.not(youtube_video_id: current_video_ids).destroy_all
 
     videos_to_enrich = []
 
     videos_data.each_with_index do |video_data, index|
-      video = playlist.videos.find_or_initialize_by(youtube_video_id: video_data[:youtube_video_id])
+      video = videos.find_or_initialize_by(youtube_video_id: video_data[:youtube_video_id])
       details = video_details[video_data[:youtube_video_id]] || {}
 
       # Only update title if not overridden
@@ -54,23 +73,20 @@ class YoutubePlaylistImporter
       EnrichVideoMetadataJob.set(wait: index.seconds).perform_later(video_id)
     end
 
-    playlist.reload
+    reload
   end
 
   private
 
-  def extract_playlist_id(url_or_id)
-    return url_or_id unless url_or_id.include?("youtube.com") || url_or_id.include?("youtu.be")
-
-    uri = URI.parse(url_or_id)
-    params = URI.decode_www_form(uri.query || "").to_h
-    params["list"] || url_or_id
+  def api_key
+    key = self.class.youtube_api_key
+    key.respond_to?(:call) ? key.call : key
   end
 
   def fetch_playlist_details
-    response = get("/playlists", part: "snippet", id: @playlist_id)
+    response = youtube_get("/playlists", part: "snippet", id: youtube_playlist_id)
     item = response["items"].first
-    raise "Playlist not found: #{@playlist_id}" unless item
+    raise "Playlist not found: #{youtube_playlist_id}" unless item
 
     snippet = item["snippet"]
     {
@@ -80,24 +96,23 @@ class YoutubePlaylistImporter
   end
 
   def fetch_all_playlist_items
-    videos = []
+    videos_data = []
     page_token = nil
 
     loop do
-      response = get("/playlistItems",
+      response = youtube_get("/playlistItems",
         part: "snippet",
-        playlistId: @playlist_id,
+        playlistId: youtube_playlist_id,
         maxResults: 50,
-        pageToken: page_token
-      )
+        pageToken: page_token)
 
       response["items"].each do |item|
         snippet = item["snippet"]
-        next if snippet["title"] == "Deleted video" || snippet["title"] == "Private video"
+        next if ["Deleted video", "Private video"].include?(snippet["title"])
 
         parsed = VideoTitleParser.new(snippet["title"], snippet["videoOwnerChannelTitle"]).parse
 
-        videos << {
+        videos_data << {
           title: parsed[:title],
           artist: parsed[:artist],
           youtube_video_id: snippet["resourceId"]["videoId"],
@@ -109,14 +124,14 @@ class YoutubePlaylistImporter
       break unless page_token
     end
 
-    videos
+    videos_data
   end
 
   def fetch_video_details(video_ids)
     details = {}
 
     video_ids.each_slice(50) do |batch|
-      response = get("/videos", part: "contentDetails,snippet", id: batch.join(","))
+      response = youtube_get("/videos", part: "contentDetails,snippet", id: batch.join(","))
 
       response["items"].each do |item|
         details[item["id"]] = {
@@ -145,9 +160,9 @@ class YoutubePlaylistImporter
     nil
   end
 
-  def get(path, params = {})
-    params[:key] = @api_key
-    uri = URI("#{BASE_URL}#{path}")
+  def youtube_get(path, params = {})
+    params[:key] = api_key
+    uri = URI("#{YOUTUBE_API_BASE}#{path}")
     uri.query = URI.encode_www_form(params.compact)
 
     http = Net::HTTP.new(uri.host, uri.port)

@@ -1,7 +1,7 @@
 class VideoTitleParser
   DASH_PATTERN = /\s+[-–—]\s+/
   # Only use double quotes as delimiters (single quotes conflict with apostrophes)
-  DOUBLE_QUOTES = %{"""\u201C\u201D}
+  DOUBLE_QUOTES = %("""\u201C\u201D)
   QUOTED_TITLE_PATTERN = /\A[#{DOUBLE_QUOTES}](.+?)[#{DOUBLE_QUOTES}]/
 
   # Patterns to remove from song titles
@@ -22,11 +22,11 @@ class VideoTitleParser
     /\s*\((?:hd|hq|4k)\)/i,
     /\s*\(\d{4}(?:\s*remaster(?:ed)?)?\)/i,
     /\s*\(remaster(?:ed)?\)/i,
-    /\s+music\s+video\s*$/i,  # Trailing "Music Video"
+    /\s+music\s+video\s*$/i  # Trailing "Music Video"
   ]
 
   # Pattern for "Artist Name "Song Title" extras" format
-  ARTIST_QUOTED_SONG_PATTERN = /\A(.+?)\s+[""\u201C](.+?)[""\u201D]\s*(.*)$/
+  ARTIST_QUOTED_SONG_PATTERN = /\A(.+?)\s+["\u201C](.+?)["\u201D]\s*(.*)$/
 
   def initialize(video_title, channel_name)
     @raw_title = video_title

@@ -1,38 +1,35 @@
-require 'open3'
+require "open3"
 
-class VideoProcessor
-  # Store in public for direct static serving (supports range requests)
-  STORAGE_DIR = Rails.root.join("public", "videos")
+module Video::Processable
+  extend ActiveSupport::Concern
 
-  class Error < StandardError; end
+  STORAGE_DIR = Rails.public_path.join("videos")
 
-  def initialize(video)
-    @video = video
-  end
+  class ProcessingError < StandardError; end
 
   def process!
-    return @video.processed_path if @video.processed_path.present? && File.exist?(output_path)
+    return processed_path if processed? && File.exist?(output_path)
 
     FileUtils.mkdir_p(STORAGE_DIR)
 
-    # Get source URL
-    source_url = InvidiousClient.new(@video.youtube_video_id).stream_url
+    source_url = YtDlpClient.new(youtube_video_id).stream_url
 
-    # Build ffmpeg command
     cmd = build_ffmpeg_command(source_url)
-    Rails.logger.info "Processing video #{@video.id}: #{cmd.join(' ')}"
+    Rails.logger.info "Processing video #{id}: #{cmd.join(' ')}"
 
-    # Run ffmpeg
     output, status = Open3.capture2e(*cmd)
 
     unless status.success?
       Rails.logger.error "ffmpeg failed: #{output}"
-      raise Error, "ffmpeg failed: #{output.lines.first}"
+      raise ProcessingError, "ffmpeg failed: #{output.lines.first}"
     end
 
-    # Update video record
-    @video.update!(processed_path: output_filename)
+    update!(processed_path: output_filename)
     output_path
+  end
+
+  def processed?
+    processed_path.present?
   end
 
   def output_path
@@ -40,7 +37,7 @@ class VideoProcessor
   end
 
   def output_filename
-    "#{@video.id}.mp4"
+    "#{id}.mp4"
   end
 
   private
@@ -63,12 +60,12 @@ class VideoProcessor
 
   def build_drawtext_filter
     filters = []
-    duration = @video.duration_seconds || 0
-    end_start = [duration - 10, 0].max  # Show chyron last 10 seconds
+    video_duration = duration_seconds || 0
+    end_start = [video_duration - 10, 0].max  # Show chyron last 10 seconds
 
-    artist_text = escape_text(@video.artist || "")
-    title_text = escape_text(@video.title)
-    album_text = escape_text(@video.album || "")
+    artist_text = escape_text(artist || "")
+    title_text = escape_text(title)
+    album_text = escape_text(album || "")
 
     # Font sizes relative to video height (h)
     artist_size = "h/18"   # ~40px at 720p
@@ -87,7 +84,7 @@ class VideoProcessor
                        "between(t,0,5)")
 
     # End chyron (last 10 seconds) - only if we know duration
-    if duration > 15
+    if video_duration > 15
       add_chyron_filters(filters, artist_text, title_text, album_text,
                          artist_y, title_y, album_y,
                          artist_size, title_size, album_size,
@@ -97,15 +94,15 @@ class VideoProcessor
     filters.join(",")
   end
 
-  def add_chyron_filters(filters, artist, title, album, artist_y, title_y, album_y, artist_size, title_size, album_size, enable)
-    if artist.present?
-      filters << drawtext_filter(artist, y: artist_y, fontsize: artist_size, enable: enable)
+  def add_chyron_filters(filters, artist_text, title_text, album_text, artist_y, title_y, album_y, artist_size, title_size, album_size, enable)
+    if artist_text.present?
+      filters << drawtext_filter(artist_text, y: artist_y, fontsize: artist_size, enable: enable)
     end
-    if title.present?
-      filters << drawtext_filter(title, y: title_y, fontsize: title_size, enable: enable, quotes: true)
+    if title_text.present?
+      filters << drawtext_filter(title_text, y: title_y, fontsize: title_size, enable: enable, quotes: true)
     end
-    if album.present?
-      filters << drawtext_filter(album, y: album_y, fontsize: album_size, enable: enable, italic: true)
+    if album_text.present?
+      filters << drawtext_filter(album_text, y: album_y, fontsize: album_size, enable: enable, italic: true)
     end
   end
 
