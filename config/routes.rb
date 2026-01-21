@@ -11,6 +11,7 @@ Rails.application.routes.draw do
     resources :videos, only: [:edit, :update, :destroy] do
       member do
         get :stream
+        post :reprocess
       end
     end
   end

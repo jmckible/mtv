@@ -47,7 +47,7 @@ module Video::Processable
       "ffmpeg",
       "-y",  # Overwrite output
       "-i", source_url,
-      "-vf", build_drawtext_filter,
+      "-vf", build_video_filter(source_url),
       "-c:v", "libx264",
       "-preset", "medium",
       "-crf", "23",
@@ -56,6 +56,59 @@ module Video::Processable
       "-movflags", "+faststart",
       output_path.to_s
     ]
+  end
+
+  def build_video_filter(source_url)
+    filters = []
+
+    # Detect and add crop filter if letterboxing exists
+    crop = detect_crop(source_url)
+    filters << crop if crop
+
+    # Add chyron overlay
+    filters << build_drawtext_filter
+
+    filters.join(",")
+  end
+
+  def detect_crop(source_url)
+    # Sample 30 seconds starting at 10s to avoid intros with different framing
+    cmd = [
+      "ffmpeg",
+      "-ss", "10",
+      "-i", source_url,
+      "-t", "30",
+      "-vf", "cropdetect=24:16:0",
+      "-f", "null",
+      "-"
+    ]
+
+    output, _status = Open3.capture2e(*cmd)
+
+    # Find most common crop value
+    crops = output.scan(/crop=(\d+:\d+:\d+:\d+)/).flatten
+    return nil if crops.empty?
+
+    crop_counts = crops.tally
+    best_crop = crop_counts.max_by { |_, count| count }&.first
+    return nil unless best_crop
+
+    w, h, x, y = best_crop.split(":").map(&:to_i)
+
+    # Get original dimensions to check if crop is meaningful
+    dimensions = output.match(/Stream.*Video:.* (\d+)x(\d+)/)
+    return nil unless dimensions
+
+    orig_w, orig_h = dimensions[1].to_i, dimensions[2].to_i
+
+    # Only crop if we're removing at least 2% from any dimension
+    width_diff = orig_w - w
+    height_diff = orig_h - h
+
+    return nil if width_diff < orig_w * 0.02 && height_diff < orig_h * 0.02
+
+    Rails.logger.info "Detected letterbox crop: #{best_crop} (original: #{orig_w}x#{orig_h})"
+    "crop=#{w}:#{h}:#{x}:#{y}"
   end
 
   def build_drawtext_filter

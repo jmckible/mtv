@@ -30,6 +30,12 @@ class VideosController < ApplicationController
     redirect_to @playlist, notice: "Video removed."
   end
 
+  def reprocess
+    expire_processed_video
+    ProcessVideoJob.perform_later(@video.id)
+    redirect_to @playlist, notice: "Video queued for reprocessing."
+  end
+
   private
 
   def set_playlist

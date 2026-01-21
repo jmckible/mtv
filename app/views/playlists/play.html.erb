@@ -6,6 +6,7 @@
      data-player-return-url-value="<%= root_path %>"
      data-player-shuffle-value="<%= params[:shuffle] == 'true' %>"
      data-player-playlist-id-value="<%= @playlist.id %>"
+     data-player-start-index-value="<%= params[:start].to_i %>"
      data-action="click->player#toggleControls">
 
   <div data-player-target="video" class="player-video"></div>

@@ -1,17 +1,18 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ["video", "nativeVideo", "chyron", "title", "artist", "album", "loading", "loadingText",
-                    "controls", "playPause", "progressFill", "progressSlider", "timeDisplay", "airplayBtn"]
+  static targets = ['video', 'nativeVideo', 'chyron', 'title', 'artist', 'album', 'loading', 'loadingText',
+    'controls', 'playPause', 'progressFill', 'progressSlider', 'timeDisplay', 'airplayBtn']
   static values = {
     videos: Array,
     returnUrl: String,
     shuffle: Boolean,
-    playlistId: Number
+    playlistId: Number,
+    startIndex: Number
   }
 
   connect() {
-    this.currentIndex = 0
+    this.currentIndex = this.startIndexValue || 0
     if (this.shuffleValue) {
       this.videosValue = this.shuffleArray(this.videosValue)
     }
@@ -23,7 +24,7 @@ export default class extends Controller {
     this.useNativeVideo = this.isMobile()
 
     if (this.useNativeVideo) {
-      this.element.classList.add("native-video")
+      this.element.classList.add('native-video')
       this.initNativePlayer()
     } else {
       this.loadYouTubeAPI()
@@ -47,28 +48,28 @@ export default class extends Controller {
 
   // Native video player (mobile with AirPlay support)
   async initNativePlayer() {
-    this.videoTarget.style.display = "none"
-    this.nativeVideoTarget.style.display = "block"
+    this.videoTarget.style.display = 'none'
+    this.nativeVideoTarget.style.display = 'block'
 
     // Video event listeners
-    this.nativeVideoTarget.addEventListener("ended", () => this.playNext())
-    this.nativeVideoTarget.addEventListener("playing", () => {
+    this.nativeVideoTarget.addEventListener('ended', () => this.playNext())
+    this.nativeVideoTarget.addEventListener('playing', () => {
       this.scheduleEndChyron()
       this.updatePlayPauseButton()
     })
-    this.nativeVideoTarget.addEventListener("pause", () => this.updatePlayPauseButton())
-    this.nativeVideoTarget.addEventListener("timeupdate", () => this.updateProgress())
-    this.nativeVideoTarget.addEventListener("loadedmetadata", () => this.updateProgress())
+    this.nativeVideoTarget.addEventListener('pause', () => this.updatePlayPauseButton())
+    this.nativeVideoTarget.addEventListener('timeupdate', () => this.updateProgress())
+    this.nativeVideoTarget.addEventListener('loadedmetadata', () => this.updateProgress())
 
     // Show custom controls
     if (this.hasControlsTarget) {
-      this.controlsTarget.style.display = "flex"
+      this.controlsTarget.style.display = 'flex'
       this.showControlsTemporarily()
     }
 
     // Hide AirPlay button if not supported
     if (this.hasAirplayBtnTarget && !this.nativeVideoTarget.webkitShowPlaybackTargetPicker) {
-      this.airplayBtnTarget.style.display = "none"
+      this.airplayBtnTarget.style.display = 'none'
     }
 
     await this.loadNativeVideo()
@@ -79,7 +80,7 @@ export default class extends Controller {
     if (!video) return
 
     try {
-      console.log("Loading stream for:", video.dbId)
+      console.log('Loading stream for:', video.dbId)
 
       // Check if video is ready or needs processing
       const ready = await this.waitForVideoReady(video.dbId)
@@ -94,7 +95,7 @@ export default class extends Controller {
       this.nativeVideoTarget.play()
       this.updateMediaSession()
     } catch (e) {
-      console.error("Stream load failed:", e)
+      console.error('Stream load failed:', e)
       this.hideLoading()
       alert(`Stream load error: ${e.message}\n\nFalling back to YouTube`)
       this.fallbackToYouTube()
@@ -120,12 +121,12 @@ export default class extends Controller {
       const response = await fetch(`/streams/${videoId}/status`)
       const data = await response.json()
 
-      if (data.status === "ready") {
+      if (data.status === 'ready') {
         return true
       }
 
-      if (data.status === "error") {
-        console.error("Video processing failed:", data.error)
+      if (data.status === 'error') {
+        console.error('Video processing failed:', data.error)
         return false
       }
 
@@ -135,17 +136,17 @@ export default class extends Controller {
       await this.sleep(2000)
     }
 
-    console.error("Video processing timed out")
+    console.error('Video processing timed out')
     return false
   }
 
   sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms))
+    return new Promise((resolve) => setTimeout(resolve, ms))
   }
 
   showLoading(text) {
     if (this.hasLoadingTarget) {
-      this.loadingTarget.style.display = "flex"
+      this.loadingTarget.style.display = 'flex'
       if (this.hasLoadingTextTarget) {
         this.loadingTextTarget.textContent = text
       }
@@ -154,15 +155,15 @@ export default class extends Controller {
 
   hideLoading() {
     if (this.hasLoadingTarget) {
-      this.loadingTarget.style.display = "none"
+      this.loadingTarget.style.display = 'none'
     }
   }
 
   fallbackToYouTube() {
     this.useNativeVideo = false
-    this.element.classList.remove("native-video")
-    this.nativeVideoTarget.style.display = "none"
-    this.videoTarget.style.display = "block"
+    this.element.classList.remove('native-video')
+    this.nativeVideoTarget.style.display = 'none'
+    this.videoTarget.style.display = 'block'
     this.loadYouTubeAPI()
   }
 
@@ -175,8 +176,8 @@ export default class extends Controller {
 
     window.onYouTubeIframeAPIReady = () => this.initPlayer()
 
-    const script = document.createElement("script")
-    script.src = "https://www.youtube.com/iframe_api"
+    const script = document.createElement('script')
+    script.src = 'https://www.youtube.com/iframe_api'
     document.head.appendChild(script)
   }
 
@@ -201,18 +202,18 @@ export default class extends Controller {
     })
   }
 
-  onPlayerReady(event) {
+  onPlayerReady() {
     this.showChyron()
   }
 
   onStateChange(event) {
     switch (event.data) {
-      case YT.PlayerState.PLAYING:
-        this.scheduleEndChyron()
-        break
-      case YT.PlayerState.ENDED:
-        this.playNext()
-        break
+    case YT.PlayerState.PLAYING:
+      this.scheduleEndChyron()
+      break
+    case YT.PlayerState.ENDED:
+      this.playNext()
+      break
     }
   }
 
@@ -225,12 +226,12 @@ export default class extends Controller {
     if (!video) return
 
     this.titleTarget.textContent = video.title
-    this.artistTarget.textContent = video.artist || ""
+    this.artistTarget.textContent = video.artist || ''
     if (this.hasAlbumTarget) {
-      this.albumTarget.textContent = video.album || ""
-      this.albumTarget.style.display = video.album ? "block" : "none"
+      this.albumTarget.textContent = video.album || ''
+      this.albumTarget.style.display = video.album ? 'block' : 'none'
     }
-    this.chyronTarget.classList.add("visible")
+    this.chyronTarget.classList.add('visible')
     this.updateMediaSession()
 
     this.clearTimeouts()
@@ -256,7 +257,7 @@ export default class extends Controller {
   }
 
   hideChyron() {
-    this.chyronTarget.classList.remove("visible")
+    this.chyronTarget.classList.remove('visible')
   }
 
   scheduleEndChyron() {
@@ -356,10 +357,10 @@ export default class extends Controller {
     if (event.target.closest('.custom-controls')) return
 
     if (this.hasControlsTarget) {
-      this.controlsTarget.classList.toggle("visible")
+      this.controlsTarget.classList.toggle('visible')
       this.clearControlsTimeout()
 
-      if (this.controlsTarget.classList.contains("visible")) {
+      if (this.controlsTarget.classList.contains('visible')) {
         this.scheduleControlsHide()
       }
     }
@@ -367,7 +368,7 @@ export default class extends Controller {
 
   showControlsTemporarily() {
     if (this.hasControlsTarget) {
-      this.controlsTarget.classList.add("visible")
+      this.controlsTarget.classList.add('visible')
       this.scheduleControlsHide()
     }
   }
@@ -376,7 +377,7 @@ export default class extends Controller {
     this.clearControlsTimeout()
     this.controlsHideTimeout = setTimeout(() => {
       if (this.hasControlsTarget) {
-        this.controlsTarget.classList.remove("visible")
+        this.controlsTarget.classList.remove('visible')
       }
     }, 3000)
   }
@@ -403,9 +404,9 @@ export default class extends Controller {
     if (!this.hasPlayPauseTarget || !this.hasNativeVideoTarget) return
 
     if (this.nativeVideoTarget.paused) {
-      this.playPauseTarget.classList.remove("playing")
+      this.playPauseTarget.classList.remove('playing')
     } else {
-      this.playPauseTarget.classList.add("playing")
+      this.playPauseTarget.classList.add('playing')
     }
   }
 
@@ -468,10 +469,10 @@ export default class extends Controller {
   }
 
   formatTime(seconds) {
-    if (!seconds || !isFinite(seconds)) return "0:00"
+    if (!seconds || !isFinite(seconds)) return '0:00'
 
     const mins = Math.floor(seconds / 60)
     const secs = Math.floor(seconds % 60)
-    return `${mins}:${secs.toString().padStart(2, "0")}`
+    return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 }

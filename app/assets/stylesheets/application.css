@@ -596,11 +596,38 @@ a:hover {
   height: 24px;
 }
 
-.video-position {
+.video-position-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 2rem;
-  text-align: center;
+  height: 2rem;
   color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.video-position-link:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.video-position-number {
   font-size: 0.875rem;
+}
+
+.video-position-play {
+  display: none;
+  width: 16px;
+  height: 16px;
+}
+
+.video-position-link:hover .video-position-number {
+  display: none;
+}
+
+.video-position-link:hover .video-position-play {
+  display: block;
 }
 
 .video-info {
@@ -893,9 +920,18 @@ a:hover {
     padding: 0.5rem;
   }
 
-  .video-position {
+  .video-position-link {
     width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .video-position-number {
     font-size: 0.75rem;
+  }
+
+  .video-position-play {
+    width: 12px;
+    height: 12px;
   }
 
   .thumbnail-small {
