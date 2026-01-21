@@ -12,7 +12,7 @@ module Video::Processable
 
     FileUtils.mkdir_p(STORAGE_DIR)
 
-    source_url = YtDlpClient.new(youtube_video_id).stream_url
+    source_url = YouTube::Stream.url youtube_video_id
 
     cmd = build_ffmpeg_command(source_url)
     Rails.logger.info "Processing video #{id}: #{cmd.join(' ')}"

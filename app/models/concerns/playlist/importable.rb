@@ -19,10 +19,9 @@ module Playlist::Importable
   end
 
   def sync
-    client = ::YouTube::Client.new
-    yt_playlist = client.playlist youtube_playlist_id
-    yt_videos = fetch_all_videos client
-    video_details = client.videos yt_videos.map(&:youtube_video_id)
+    yt_playlist = YouTube::Client.playlist youtube_playlist_id
+    yt_videos = fetch_all_videos
+    video_details = YouTube::Client.videos yt_videos.map(&:youtube_video_id)
 
     update_playlist_attributes yt_playlist
     sync_videos yt_videos, video_details
@@ -31,12 +30,12 @@ module Playlist::Importable
 
   private
 
-  def fetch_all_videos(client)
+  def fetch_all_videos
     all_videos = []
     page_token = nil
 
     loop do
-      videos, page_token = client.playlist_items playlist_id: youtube_playlist_id, page_token: page_token
+      videos, page_token = YouTube::Client.playlist_items playlist_id: youtube_playlist_id, page_token: page_token
       all_videos.concat videos
       break unless page_token
     end

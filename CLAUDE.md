@@ -83,7 +83,7 @@ MTV is a YouTube playlist player that processes videos server-side to add chyron
 
 1. **Import** (`Playlist.import_from_youtube` / `playlist.sync`) - Fetches playlist from YouTube API via `YouTube::Client`, parses video titles via `VideoTitleParser` to extract artist/title
 2. **Enrich** (`video.enrich!`) - Extracts album/director from YouTube descriptions, falls back to MusicBrainz lookup
-3. **Process** (`video.process!`) - Downloads via `yt-dlp` (`YtDlpClient`), burns chyron overlay with ffmpeg, stores in `public/videos/`
+3. **Process** (`video.process!`) - Downloads via `yt-dlp` (`YouTube::Stream`), burns chyron overlay with ffmpeg, stores in `public/videos/`
 4. **Stream** (`StreamsController`) - Returns processed video or queues processing; pre-fetches next video in playlist
 
 ### Player Modes

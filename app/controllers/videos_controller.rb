@@ -5,9 +5,9 @@ class VideosController < ApplicationController
   end
 
   def stream
-    url = YtDlpClient.new(@video.youtube_video_id).stream_url
+    url = YouTube::Stream.url @video.youtube_video_id
     render json: { url: url }
-  rescue YtDlpClient::Error => e
+  rescue YouTube::Stream::Error => e
     render json: { error: e.message }, status: :service_unavailable
   end
 
