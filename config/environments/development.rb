@@ -26,6 +26,12 @@ Rails.application.configure do
     config.action_controller.perform_caching = false
   end
 
+  # Long cache headers for processed videos (cache-busted via query param)
+  config.middleware.insert_before ActionDispatch::Static, Rack::Static,
+    urls: ["/videos"],
+    root: "public",
+    header_rules: [[:all, { "cache-control" => "public, max-age=#{1.year.to_i}" }]]
+
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
 

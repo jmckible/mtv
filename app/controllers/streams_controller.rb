@@ -14,7 +14,8 @@ class StreamsController < ApplicationController
     queue_next_video(video)
 
     # Redirect to static file (proper range request support)
-    redirect_to "/videos/#{video.output_filename}", allow_other_host: false
+    # Query param busts browser cache when video is reprocessed
+    redirect_to "/videos/#{video.output_filename}?v=#{video.updated_at.to_i}", allow_other_host: false
   rescue Video::Processable::ProcessingError, YtDlpClient::Error => e
     render json: { error: e.message }, status: :service_unavailable
   end
