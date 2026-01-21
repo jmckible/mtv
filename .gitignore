@@ -34,3 +34,6 @@
 /config/*.key
 
 /public/videos/
+
+# Node modules for eslint
+/node_modules/

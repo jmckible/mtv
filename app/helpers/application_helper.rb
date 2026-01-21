@@ -6,7 +6,7 @@ module ApplicationHelper
     minutes = (seconds % 3600) / 60
     secs = seconds % 60
 
-    if hours > 0
+    if hours.positive?
       format("%d:%02d:%02d", hours, minutes, secs)
     else
       format("%d:%02d", minutes, secs)
