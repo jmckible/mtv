@@ -34,7 +34,7 @@ class PlaylistsController < ApplicationController
 
   def sync
     @playlist = Playlist.find(params[:id])
-    @playlist.sync_from_youtube
+    @playlist.sync
     redirect_to @playlist, notice: "Playlist synced from YouTube."
   rescue StandardError => e
     redirect_to @playlist, alert: "Sync failed: #{e.message}"

@@ -40,9 +40,11 @@ After editing files, run the appropriate linter:
 
 ### Ruby
 
+- Prefer minimal, prose-like code - reduce visual noise wherever possible
 - 2-space indentation
 - No frozen string literals required
-- Flexible spacing (rubocop allows most layout variations)
+- Single quotes for non-interpolated strings
+- Omit parentheses when unambiguous: `client.playlist youtube_playlist_id`
 - `snake_case` for methods/variables, `CamelCase` for classes
 
 ### JavaScript
@@ -72,7 +74,7 @@ MTV is a YouTube playlist player that processes videos server-side to add chyron
 
 ### Video Pipeline
 
-1. **Import** (`Playlist.import_from_youtube` / `playlist.sync_from_youtube`) - Fetches playlist from YouTube API, parses video titles via `VideoTitleParser` to extract artist/title
+1. **Import** (`Playlist.import_from_youtube` / `playlist.sync`) - Fetches playlist from YouTube API via `YouTube::Client`, parses video titles via `VideoTitleParser` to extract artist/title
 2. **Enrich** (`video.enrich!`) - Extracts album/director from YouTube descriptions, falls back to MusicBrainz lookup
 3. **Process** (`video.process!`) - Downloads via `yt-dlp` (`YtDlpClient`), burns chyron overlay with ffmpeg, stores in `public/videos/`
 4. **Stream** (`StreamsController`) - Returns processed video or queues processing; pre-fetches next video in playlist
