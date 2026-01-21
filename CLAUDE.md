@@ -13,6 +13,24 @@ npx eslint app/javascript # Lint JavaScript
 
 Requires `YOUTUBE_API_KEY` in credentials and `yt-dlp` + `ffmpeg` installed.
 
+## Deployment
+
+Local production deployment via Kamal to `dell.hummingbird-ostrich.ts.net:3300`.
+
+```bash
+kamal deploy             # Deploy latest committed code
+kamal logs               # Tail production logs
+kamal console            # Rails console in production
+kamal shell              # Bash shell in container
+```
+
+Kamal builds from the current branch's latest commit (uncommitted changes are ignored). Requires local Docker registry running on port 5555.
+
+```bash
+# Start registry (if not running)
+docker run -d -p 5555:5000 --restart always --name kamal-docker-registry registry:2
+```
+
 ## Code Style
 
 After editing files, run the appropriate linter:
