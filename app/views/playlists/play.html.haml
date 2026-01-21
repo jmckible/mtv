@@ -17,10 +17,8 @@
   -# Custom video controls
   .custom-controls{data: { player_target: 'controls' }, style: 'display: none;'}
     %button.control-btn.play-pause{data: { action: 'click->player#togglePlay:stop', player_target: 'playPause' }, aria_label: 'Play/Pause'}
-      %svg.icon-play{viewBox: '0 0 24 24', fill: 'currentColor'}
-        %path{d: 'M8 5v14l11-7z'}
-      %svg.icon-pause{viewBox: '0 0 24 24', fill: 'currentColor'}
-        %path{d: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z'}
+      = play_icon(css_class: 'icon-play')
+      = pause_icon(css_class: 'icon-pause')
 
     .progress-container{data: { action: 'click->player#seek:stop' }}
       .progress-bar
@@ -30,9 +28,7 @@
     %span.time-display{data: { player_target: 'timeDisplay' }} 0:00 / 0:00
 
     %button.control-btn.airplay-btn{data: { action: 'click->player#airplay:stop', player_target: 'airplayBtn' }, aria_label: 'AirPlay'}
-      %svg{viewBox: '0 0 24 24', fill: 'currentColor'}
-        %path{d: 'M6 22h12l-6-6-6 6zM21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V5h18v12h-4v2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'}
+      = airplay_icon
 
     %button.control-btn.next-btn{data: { action: 'click->player#playNext:stop' }, aria_label: 'Next'}
-      %svg{viewBox: '0 0 24 24', fill: 'currentColor'}
-        %path{d: 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z'}
+      = next_icon
