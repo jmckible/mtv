@@ -1,19 +1,51 @@
 <div class="player-container"
      data-controller="player"
      data-player-videos-value="<%= @playlist.videos.map { |v|
-       { id: v.youtube_video_id, dbId: v.id, title: v.title, artist: v.artist, duration: v.duration_seconds, thumbnail: v.thumbnail_url }
+       { id: v.youtube_video_id, dbId: v.id, title: v.title, artist: v.artist, album: v.album, duration: v.duration_seconds, thumbnail: v.thumbnail_url }
      }.to_json %>"
      data-player-return-url-value="<%= root_path %>"
      data-player-shuffle-value="<%= params[:shuffle] == 'true' %>"
-     data-player-playlist-id-value="<%= @playlist.id %>">
+     data-player-playlist-id-value="<%= @playlist.id %>"
+     data-action="click->player#toggleControls">
 
   <div data-player-target="video" class="player-video"></div>
-  <video data-player-target="nativeVideo" class="player-native-video" playsinline autoplay controls x-webkit-airplay="allow" airplay="allow" style="display: none;"></video>
+  <video data-player-target="nativeVideo" class="player-native-video" playsinline autoplay x-webkit-airplay="allow" airplay="allow" style="display: none;"></video>
 
-  <button class="player-exit" data-action="player#exit" aria-label="Exit player">&times;</button>
+  <div data-player-target="loading" class="player-loading" style="display: none;">
+    <div class="player-loading-spinner"></div>
+    <p data-player-target="loadingText" class="player-loading-text">Preparing video...</p>
+  </div>
+
+  <button class="player-exit" data-action="click->player#exit:stop" aria-label="Exit player">&times;</button>
 
   <div class="chyron" data-player-target="chyron">
     <p class="chyron-line chyron-artist" data-player-target="artist"></p>
     <p class="chyron-line chyron-title" data-player-target="title"></p>
+    <p class="chyron-line chyron-album" data-player-target="album"></p>
+  </div>
+
+  <!-- Custom video controls -->
+  <div data-player-target="controls" class="custom-controls" style="display: none;">
+    <button data-action="click->player#togglePlay:stop" data-player-target="playPause" class="control-btn play-pause" aria-label="Play/Pause">
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+
+    <div class="progress-container" data-action="click->player#seek:stop">
+      <div class="progress-bar">
+        <div data-player-target="progressFill" class="progress-fill"></div>
+        <input type="range" data-player-target="progressSlider" data-action="input->player#onSliderInput:stop change->player#onSliderChange:stop" class="progress-slider" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <span data-player-target="timeDisplay" class="time-display">0:00 / 0:00</span>
+
+    <button data-action="click->player#airplay:stop" data-player-target="airplayBtn" class="control-btn airplay-btn" aria-label="AirPlay">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 22h12l-6-6-6 6zM21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V5h18v12h-4v2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+    </button>
+
+    <button data-action="click->player#playNext:stop" class="control-btn next-btn" aria-label="Next">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+    </button>
   </div>
 </div>

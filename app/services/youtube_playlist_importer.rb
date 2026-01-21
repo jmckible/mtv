@@ -12,7 +12,7 @@ class YoutubePlaylistImporter
   def import
     playlist_data = fetch_playlist_details
     videos_data = fetch_all_playlist_items
-    durations = fetch_video_durations(videos_data.map { |v| v[:youtube_video_id] })
+    video_details = fetch_video_details(videos_data.map { |v| v[:youtube_video_id] })
 
     playlist = Playlist.find_or_initialize_by(youtube_playlist_id: @playlist_id)
     playlist.title = playlist_data[:title]
@@ -25,8 +25,11 @@ class YoutubePlaylistImporter
     # Remove videos no longer in the playlist
     playlist.videos.where.not(youtube_video_id: current_video_ids).destroy_all
 
+    videos_to_enrich = []
+
     videos_data.each_with_index do |video_data, index|
       video = playlist.videos.find_or_initialize_by(youtube_video_id: video_data[:youtube_video_id])
+      details = video_details[video_data[:youtube_video_id]] || {}
 
       # Only update title if not overridden
       video.title = video_data[:title] unless video.title_overridden?
@@ -37,9 +40,18 @@ class YoutubePlaylistImporter
       # Always update these
       video.thumbnail_url = video_data[:thumbnail_url]
       video.position = index
-      video.duration_seconds = durations[video_data[:youtube_video_id]]
+      video.duration_seconds = details[:duration]
+      video.description = details[:description]
 
+      is_new = video.new_record?
       video.save!
+
+      videos_to_enrich << video.id if is_new
+    end
+
+    # Queue enrichment jobs for new videos with staggered delays for MusicBrainz rate limits
+    videos_to_enrich.each_with_index do |video_id, index|
+      EnrichVideoMetadataJob.set(wait: index.seconds).perform_later(video_id)
     end
 
     playlist.reload
@@ -100,18 +112,21 @@ class YoutubePlaylistImporter
     videos
   end
 
-  def fetch_video_durations(video_ids)
-    durations = {}
+  def fetch_video_details(video_ids)
+    details = {}
 
     video_ids.each_slice(50) do |batch|
-      response = get("/videos", part: "contentDetails", id: batch.join(","))
+      response = get("/videos", part: "contentDetails,snippet", id: batch.join(","))
 
       response["items"].each do |item|
-        durations[item["id"]] = parse_duration(item["contentDetails"]["duration"])
+        details[item["id"]] = {
+          duration: parse_duration(item.dig("contentDetails", "duration")),
+          description: item.dig("snippet", "description")
+        }
       end
     end
 
-    durations
+    details
   end
 
   def parse_duration(iso8601)

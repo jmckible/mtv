@@ -27,6 +27,22 @@
       <% end %>
     </div>
 
+    <div class="field">
+      <%= f.label :album %>
+      <%= f.text_field :album %>
+      <% if @video.album_overridden? %>
+        <p class="hint">Manually set (won't be overwritten on sync)</p>
+      <% end %>
+    </div>
+
+    <div class="field">
+      <%= f.label :director %>
+      <%= f.text_field :director %>
+      <% if @video.director_overridden? %>
+        <p class="hint">Manually set (won't be overwritten on sync)</p>
+      <% end %>
+    </div>
+
     <div class="actions">
       <%= f.submit "Save", class: "btn" %>
     </div>

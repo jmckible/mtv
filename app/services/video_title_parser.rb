@@ -1,10 +1,12 @@
 class VideoTitleParser
   DASH_PATTERN = /\s+[-–—]\s+/
-  QUOTED_TITLE_PATTERN = /\A["'](.+?)["']/
+  # Only use double quotes as delimiters (single quotes conflict with apostrophes)
+  DOUBLE_QUOTES = %{"""\u201C\u201D}
+  QUOTED_TITLE_PATTERN = /\A[#{DOUBLE_QUOTES}](.+?)[#{DOUBLE_QUOTES}]/
 
   # Patterns to remove from song titles
   REMOVABLE_PATTERNS = [
-    /\s*\[(?:official\s*)?(?:music\s*)?video\]/i,
+    /\s*\[(?:official\s*)?(?:(?:hd|hq|4k)\s*)?(?:music\s*)?video\]/i,
     /\s*\[(?:official\s*)?(?:lyric\s*)?video\]/i,
     /\s*\[(?:official\s*)?audio\]/i,
     /\s*\[visualizer\]/i,
@@ -12,15 +14,19 @@ class VideoTitleParser
     /\s*\[(?:hd|hq|4k)\]/i,
     /\s*\[\d{4}(?:\s*remaster(?:ed)?)?\]/i,
     /\s*\[remaster(?:ed)?\]/i,
-    /\s*\((?:official\s*)?(?:music\s*)?video\)/i,
+    /\s*\((?:official\s*)?(?:(?:hd|hq|4k)\s*)?(?:music\s*)?video\)/i,
     /\s*\((?:official\s*)?(?:lyric\s*)?video\)/i,
     /\s*\((?:official\s*)?audio\)/i,
     /\s*\(visualizer\)/i,
     /\s*\(lyrics?\)/i,
     /\s*\((?:hd|hq|4k)\)/i,
     /\s*\(\d{4}(?:\s*remaster(?:ed)?)?\)/i,
-    /\s*\(remaster(?:ed)?\)/i
+    /\s*\(remaster(?:ed)?\)/i,
+    /\s+music\s+video\s*$/i,  # Trailing "Music Video"
   ]
+
+  # Pattern for "Artist Name "Song Title" extras" format
+  ARTIST_QUOTED_SONG_PATTERN = /\A(.+?)\s+[""\u201C](.+?)[""\u201D]\s*(.*)$/
 
   def initialize(video_title, channel_name)
     @raw_title = video_title
@@ -43,15 +49,19 @@ class VideoTitleParser
   end
 
   def extract_artist
-    return @channel_name unless title_has_dash?
-
-    title_artist = @raw_title.split(DASH_PATTERN, 2).first.strip
-
-    # If title artist matches channel name (case-insensitive), use channel name formatting
-    if @channel_name && title_artist.downcase == @channel_name.downcase
-      @channel_name
+    if title_has_dash?
+      title_artist = @raw_title.split(DASH_PATTERN, 2).first.strip
+      # If title artist matches channel name (case-insensitive), use channel name formatting
+      if @channel_name && title_artist.downcase == @channel_name.downcase
+        @channel_name
+      else
+        title_artist
+      end
+    elsif (match = @raw_title.match(ARTIST_QUOTED_SONG_PATTERN))
+      # "Artist Name "Song Title" Music Video" format
+      match[1].strip
     else
-      title_artist
+      @channel_name
     end
   end
 
@@ -68,6 +78,16 @@ class VideoTitleParser
     if title_has_dash?
       # Take everything after the first dash separator
       @raw_title.split(DASH_PATTERN, 2).last
+    elsif (match = @raw_title.match(ARTIST_QUOTED_SONG_PATTERN))
+      # Extract quoted song title, preserve any parenthetical like (feat. X)
+      song = match[2]
+      extras = match[3].to_s.strip
+      # Check if extras has a feat/ft pattern worth keeping
+      if extras.match?(/\A\s*\((?:feat\.?|ft\.?|featuring|with)\s+/i)
+        feat_match = extras.match(/\A(\s*\([^)]+\))/)
+        song = "#{song}#{feat_match[1]}" if feat_match
+      end
+      song
     else
       @raw_title
     end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_20_190247) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_20_234642) do
   create_table "playlists", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "thumbnail_url"
@@ -22,12 +22,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_20_190247) do
   end
 
   create_table "videos", force: :cascade do |t|
+    t.string "album"
+    t.boolean "album_overridden", default: false, null: false
     t.string "artist"
     t.boolean "artist_overridden", default: false, null: false
     t.datetime "created_at", null: false
+    t.text "description"
+    t.string "director"
+    t.boolean "director_overridden", default: false, null: false
     t.integer "duration_seconds"
     t.integer "playlist_id", null: false
     t.integer "position", null: false
+    t.string "processed_path"
     t.string "thumbnail_url"
     t.string "title", null: false
     t.boolean "title_overridden", default: false, null: false

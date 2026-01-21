@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["video", "nativeVideo", "chyron", "title", "artist"]
+  static targets = ["video", "nativeVideo", "chyron", "title", "artist", "album", "loading", "loadingText",
+                    "controls", "playPause", "progressFill", "progressSlider", "timeDisplay", "airplayBtn"]
   static values = {
     videos: Array,
     returnUrl: String,
@@ -17,6 +18,8 @@ export default class extends Controller {
     this.player = null
     this.chyronTimeout = null
     this.endChyronTimeout = null
+    this.controlsHideTimeout = null
+    this.isSeeking = false
     this.useNativeVideo = this.isMobile()
 
     if (this.useNativeVideo) {
@@ -29,6 +32,7 @@ export default class extends Controller {
 
   disconnect() {
     this.clearTimeouts()
+    this.clearControlsTimeout()
     if (this.player) {
       this.player.destroy()
     }
@@ -46,8 +50,26 @@ export default class extends Controller {
     this.videoTarget.style.display = "none"
     this.nativeVideoTarget.style.display = "block"
 
+    // Video event listeners
     this.nativeVideoTarget.addEventListener("ended", () => this.playNext())
-    this.nativeVideoTarget.addEventListener("playing", () => this.scheduleEndChyron())
+    this.nativeVideoTarget.addEventListener("playing", () => {
+      this.scheduleEndChyron()
+      this.updatePlayPauseButton()
+    })
+    this.nativeVideoTarget.addEventListener("pause", () => this.updatePlayPauseButton())
+    this.nativeVideoTarget.addEventListener("timeupdate", () => this.updateProgress())
+    this.nativeVideoTarget.addEventListener("loadedmetadata", () => this.updateProgress())
+
+    // Show custom controls
+    if (this.hasControlsTarget) {
+      this.controlsTarget.style.display = "flex"
+      this.showControlsTemporarily()
+    }
+
+    // Hide AirPlay button if not supported
+    if (this.hasAirplayBtnTarget && !this.nativeVideoTarget.webkitShowPlaybackTargetPicker) {
+      this.airplayBtnTarget.style.display = "none"
+    }
 
     await this.loadNativeVideo()
   }
@@ -57,26 +79,82 @@ export default class extends Controller {
     if (!video) return
 
     try {
-      console.log("Fetching stream for:", video.dbId)
-      const response = await fetch(`/playlists/${this.playlistIdValue}/videos/${video.dbId}/stream`)
-      const data = await response.json()
-      console.log("Stream response:", data)
+      console.log("Loading stream for:", video.dbId)
 
-      if (data.error) {
-        console.error("Stream fetch failed:", data.error)
-        alert(`Invidious failed: ${data.error}\n\nFalling back to YouTube`)
+      // Check if video is ready or needs processing
+      const ready = await this.waitForVideoReady(video.dbId)
+      if (!ready) {
         this.fallbackToYouTube()
         return
       }
 
-      this.nativeVideoTarget.src = data.url
+      // Video is ready, play it
+      this.hideLoading()
+      this.nativeVideoTarget.src = `/streams/${video.dbId}`
       this.nativeVideoTarget.play()
-      this.showChyron()
-      this.requestFullscreen()
+      this.updateMediaSession()
     } catch (e) {
-      console.error("Stream fetch failed:", e)
-      alert(`Stream fetch error: ${e.message}\n\nFalling back to YouTube`)
+      console.error("Stream load failed:", e)
+      this.hideLoading()
+      alert(`Stream load error: ${e.message}\n\nFalling back to YouTube`)
       this.fallbackToYouTube()
+    }
+  }
+
+  async waitForVideoReady(videoId) {
+    const maxAttempts = 60  // 2 minutes max wait
+    let attempts = 0
+
+    this.showLoading(`Preparing "${this.currentVideo.title}"...`)
+
+    // First, trigger processing by hitting the stream endpoint
+    // Use redirect: manual to detect if we get a redirect (video ready) vs 202 (processing)
+    const triggerResponse = await fetch(`/streams/${videoId}`, { redirect: 'manual' })
+    if (triggerResponse.type === 'opaqueredirect' || triggerResponse.status === 302) {
+      // Video is already ready (got redirect)
+      return true
+    }
+
+    // Video is processing (got 202), poll status
+    while (attempts < maxAttempts) {
+      const response = await fetch(`/streams/${videoId}/status`)
+      const data = await response.json()
+
+      if (data.status === "ready") {
+        return true
+      }
+
+      if (data.status === "error") {
+        console.error("Video processing failed:", data.error)
+        return false
+      }
+
+      // Still processing, wait and retry
+      attempts++
+      this.showLoading(`Preparing "${this.currentVideo.title}"... (${attempts}s)`)
+      await this.sleep(2000)
+    }
+
+    console.error("Video processing timed out")
+    return false
+  }
+
+  sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms))
+  }
+
+  showLoading(text) {
+    if (this.hasLoadingTarget) {
+      this.loadingTarget.style.display = "flex"
+      if (this.hasLoadingTextTarget) {
+        this.loadingTextTarget.textContent = text
+      }
+    }
+  }
+
+  hideLoading() {
+    if (this.hasLoadingTarget) {
+      this.loadingTarget.style.display = "none"
     }
   }
 
@@ -125,7 +203,6 @@ export default class extends Controller {
 
   onPlayerReady(event) {
     this.showChyron()
-    this.requestFullscreen()
   }
 
   onStateChange(event) {
@@ -149,6 +226,10 @@ export default class extends Controller {
 
     this.titleTarget.textContent = video.title
     this.artistTarget.textContent = video.artist || ""
+    if (this.hasAlbumTarget) {
+      this.albumTarget.textContent = video.album || ""
+      this.albumTarget.style.display = video.album ? "block" : "none"
+    }
     this.chyronTarget.classList.add("visible")
     this.updateMediaSession()
 
@@ -167,7 +248,7 @@ export default class extends Controller {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: video.title,
       artist: video.artist || '',
-      album: 'MTV',
+      album: video.album || 'MTV',
       artwork: video.thumbnail ? [{ src: video.thumbnail, sizes: '512x512', type: 'image/jpeg' }] : []
     })
 
@@ -267,5 +348,130 @@ export default class extends Controller {
       ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
     }
     return shuffled
+  }
+
+  // Custom controls methods
+  toggleControls(event) {
+    // Don't toggle if clicking on controls themselves
+    if (event.target.closest('.custom-controls')) return
+
+    if (this.hasControlsTarget) {
+      this.controlsTarget.classList.toggle("visible")
+      this.clearControlsTimeout()
+
+      if (this.controlsTarget.classList.contains("visible")) {
+        this.scheduleControlsHide()
+      }
+    }
+  }
+
+  showControlsTemporarily() {
+    if (this.hasControlsTarget) {
+      this.controlsTarget.classList.add("visible")
+      this.scheduleControlsHide()
+    }
+  }
+
+  scheduleControlsHide() {
+    this.clearControlsTimeout()
+    this.controlsHideTimeout = setTimeout(() => {
+      if (this.hasControlsTarget) {
+        this.controlsTarget.classList.remove("visible")
+      }
+    }, 3000)
+  }
+
+  clearControlsTimeout() {
+    if (this.controlsHideTimeout) {
+      clearTimeout(this.controlsHideTimeout)
+      this.controlsHideTimeout = null
+    }
+  }
+
+  togglePlay() {
+    if (!this.hasNativeVideoTarget) return
+
+    if (this.nativeVideoTarget.paused) {
+      this.nativeVideoTarget.play()
+    } else {
+      this.nativeVideoTarget.pause()
+    }
+    this.showControlsTemporarily()
+  }
+
+  updatePlayPauseButton() {
+    if (!this.hasPlayPauseTarget || !this.hasNativeVideoTarget) return
+
+    if (this.nativeVideoTarget.paused) {
+      this.playPauseTarget.classList.remove("playing")
+    } else {
+      this.playPauseTarget.classList.add("playing")
+    }
+  }
+
+  updateProgress() {
+    if (!this.hasNativeVideoTarget) return
+
+    const video = this.nativeVideoTarget
+    const duration = video.duration || 0
+    const currentTime = video.currentTime || 0
+    const percent = duration > 0 ? (currentTime / duration) * 100 : 0
+
+    if (this.hasProgressFillTarget) {
+      this.progressFillTarget.style.width = `${percent}%`
+    }
+
+    if (this.hasProgressSliderTarget && !this.isSeeking) {
+      this.progressSliderTarget.value = percent
+    }
+
+    if (this.hasTimeDisplayTarget) {
+      this.timeDisplayTarget.textContent = `${this.formatTime(currentTime)} / ${this.formatTime(duration)}`
+    }
+  }
+
+  onSliderInput(event) {
+    this.isSeeking = true
+    this.showControlsTemporarily()
+
+    const percent = parseFloat(event.target.value)
+    if (this.hasProgressFillTarget) {
+      this.progressFillTarget.style.width = `${percent}%`
+    }
+  }
+
+  onSliderChange(event) {
+    if (!this.hasNativeVideoTarget) return
+
+    const percent = parseFloat(event.target.value)
+    const duration = this.nativeVideoTarget.duration || 0
+    this.nativeVideoTarget.currentTime = (percent / 100) * duration
+    this.isSeeking = false
+    this.showControlsTemporarily()
+  }
+
+  seek(event) {
+    if (!this.hasNativeVideoTarget) return
+
+    const rect = event.currentTarget.getBoundingClientRect()
+    const percent = (event.clientX - rect.left) / rect.width
+    const duration = this.nativeVideoTarget.duration || 0
+    this.nativeVideoTarget.currentTime = percent * duration
+    this.showControlsTemporarily()
+  }
+
+  airplay() {
+    if (this.hasNativeVideoTarget && this.nativeVideoTarget.webkitShowPlaybackTargetPicker) {
+      this.nativeVideoTarget.webkitShowPlaybackTargetPicker()
+    }
+    this.showControlsTemporarily()
+  }
+
+  formatTime(seconds) {
+    if (!seconds || !isFinite(seconds)) return "0:00"
+
+    const mins = Math.floor(seconds / 60)
+    const secs = Math.floor(seconds % 60)
+    return `${mins}:${secs.toString().padStart(2, "0")}`
   }
 }

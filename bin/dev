@@ -1,2 +1,40 @@
 #!/usr/bin/env ruby
-exec "./bin/rails", "server", *ARGV
+require 'fileutils'
+
+APP_ROOT = File.expand_path('..', __dir__)
+
+def green(text)
+  "\e[32m#{text}\e[0m"
+end
+
+def yellow(text)
+  "\e[33m#{text}\e[0m"
+end
+
+def installed?(command)
+  system("command -v #{command} > /dev/null 2>&1")
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "Starting development environment..."
+  puts
+
+  # Check Foreman
+  print "Checking Foreman... "
+  unless installed?('foreman')
+    puts yellow("not found")
+    puts "Installing Foreman..."
+    system('gem install foreman', exception: true)
+    puts green("✓ Installed")
+  else
+    puts green("✓")
+  end
+
+  puts
+  puts "#{green('Starting services...')}"
+  puts yellow("Press Ctrl+C to stop all services")
+  puts
+
+  # Start foreman
+  exec 'foreman start -f Procfile.dev'
+end

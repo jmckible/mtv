@@ -37,6 +37,35 @@ class PlaylistsController < ApplicationController
     redirect_to @playlist, alert: "Sync failed: #{e.message}"
   end
 
+  def enrich
+    @playlist = Playlist.find(params[:id])
+
+    # Clear non-overridden album/director data and re-enrich
+    @playlist.videos.each_with_index do |video, index|
+      video.album = nil unless video.album_overridden?
+      video.director = nil unless video.director_overridden?
+      video.save! if video.changed?
+
+      EnrichVideoMetadataJob.set(wait: index.seconds).perform_later(video.id)
+    end
+
+    redirect_to @playlist, notice: "Enrichment started for #{@playlist.videos.count} videos."
+  end
+
+  def clear_cache
+    @playlist = Playlist.find(params[:id])
+    cleared = 0
+
+    @playlist.videos.where.not(processed_path: nil).find_each do |video|
+      path = VideoProcessor::STORAGE_DIR.join(video.processed_path)
+      FileUtils.rm_f(path) if File.exist?(path)
+      video.update_column(:processed_path, nil)
+      cleared += 1
+    end
+
+    redirect_to @playlist, notice: "Cleared #{cleared} cached videos."
+  end
+
   def destroy
     @playlist = Playlist.find(params[:id])
     @playlist.destroy
