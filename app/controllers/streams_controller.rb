@@ -34,7 +34,7 @@ class StreamsController < ApplicationController
 
   def queue_next_video(current_video)
     next_video = current_video.playlist.videos
-                              .where('position > ?', current_video.position)
+                              .where(position: (current_video.position + 1)..)
                               .order(:position)
                               .first
 
