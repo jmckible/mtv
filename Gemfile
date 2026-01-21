@@ -16,6 +16,8 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+# HAML templating engine [https://github.com/haml/haml-rails]
+gem "haml-rails"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -52,6 +54,7 @@ group :development, :test do
 
   gem "rubocop", require: false
   gem "rubocop-rails", require: false
+  gem "haml_lint", require: false, github: "sds/haml-lint", branch: "main"
 end
 
 group :development do

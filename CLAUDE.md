@@ -36,6 +36,7 @@ docker run -d -p 5555:5000 --restart always --name kamal-docker-registry registr
 After editing files, run the appropriate linter:
 - Ruby: `bin/rubocop <file>`
 - JavaScript: `npx eslint <file>` (auto-fix: `npx eslint --fix <file>`)
+- HAML: `bundle exec haml-lint <file>`
 
 ### Ruby
 
@@ -51,6 +52,11 @@ After editing files, run the appropriate linter:
 - `const` by default, `let` when needed, never `var`
 - Arrow functions preferred
 - Template literals for interpolation
+
+### HAML
+
+- Single quotes for value strings (double quotes only for interpolation)
+- Use underscores for hyphenated attributes (`aria_label:` not `'aria-label':`)
 
 ### Architecture Preferences
 

@@ -1,0 +1,17 @@
+.admin-header
+  %h1 Edit Playlist
+  = link_to 'Back', @playlist, class: 'btn btn-secondary'
+
+= form_with model: @playlist, class: 'admin-form' do |f|
+  .field
+    = f.label :title
+    = f.text_field :title
+
+  .field
+    = f.label :thumbnail_url
+    = f.text_field :thumbnail_url
+    - if @playlist.thumbnail_url
+      %p.preview= image_tag @playlist.thumbnail_url, class: 'thumbnail-small'
+
+  .actions
+    = f.submit 'Update Playlist', class: 'btn'

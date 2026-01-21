@@ -1,0 +1,11 @@
+%header.site-header
+  %h1= link_to image_tag('/icon-512.png', alt: 'MTV', height: 40), root_path
+
+.add-playlist
+  %h2 Add a Playlist
+
+  = form_with model: @playlist, class: 'playlist-form' do |f|
+    .field
+      = f.text_field :youtube_url, placeholder: 'Paste YouTube playlist URL...', autofocus: true
+
+    = f.submit 'Import', class: 'btn'

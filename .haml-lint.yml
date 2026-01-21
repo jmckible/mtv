@@ -1,0 +1,43 @@
+linters:
+
+  ClassesBeforeIds:
+    enabled: false
+
+  ConsecutiveComments:
+    enabled: false
+
+  EmptyLines:
+    enabled: false
+
+  IdNames:
+    enabled: false
+
+  InlineStyles:
+    enabled: false
+
+  InstanceVariables:
+    enabled: false
+
+  LeadingCommentSpace:
+    enabled: false
+
+  LineLength:
+    enabled: false
+
+  ObjectReferenceAttributes:
+    enabled: false
+
+  RepeatedId:
+    enabled: false
+
+  SpaceInsideHashAttributes:
+    enabled: false
+
+  TrailingEmptyLines:
+    enabled: false
+
+  UnnecessaryStringOutput:
+    enabled: false
+
+  ViewLength:
+    enabled: false

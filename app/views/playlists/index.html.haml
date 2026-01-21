@@ -1,0 +1,16 @@
+%header.site-header
+  %h1= link_to image_tag('/icon-512.png', alt: 'MTV', height: 40), root_path
+  = link_to 'Add Playlist', new_playlist_path, class: 'btn'
+
+- if @playlists.any?
+  .playlist-grid
+    - @playlists.each do |playlist|
+      %article.playlist-card
+        = link_to playlist do
+          - if playlist.thumbnail_url
+            = image_tag playlist.thumbnail_url, alt: playlist.title
+          .playlist-card-info
+            %h2.playlist-card-title= playlist.title
+            %p.playlist-card-meta= pluralize(playlist.videos_count, 'video')
+- else
+  %p.empty-state No playlists available.
