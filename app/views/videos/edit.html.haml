@@ -7,7 +7,7 @@
     - if @video.thumbnail_url
       = image_tag @video.thumbnail_url, class: 'thumbnail-large'
 
-  = form_with model: [@playlist, @video], class: 'video-form' do |f|
+  = form_with model: @video, class: 'video-form' do |f|
     .field
       = f.label :artist
       = f.text_field :artist, autofocus: true

@@ -1,5 +1,4 @@
 class VideosController < ApplicationController
-  before_action :set_playlist
   before_action :set_video
 
   def edit
@@ -18,7 +17,7 @@ class VideosController < ApplicationController
 
     if @video.update(video_params)
       expire_processed_video if chyron_changed
-      redirect_to @playlist, notice: "Video updated."
+      redirect_to @playlist, notice: 'Video updated.'
     else
       render :edit, status: :unprocessable_content
     end
@@ -27,23 +26,20 @@ class VideosController < ApplicationController
   def destroy
     expire_processed_video
     @video.destroy
-    redirect_to @playlist, notice: "Video removed."
+    redirect_to @playlist, notice: 'Video removed.'
   end
 
   def reprocess
     expire_processed_video
     ProcessVideoJob.perform_later(@video.id)
-    redirect_to @playlist, notice: "Video queued for reprocessing."
+    redirect_to @playlist, notice: 'Video queued for reprocessing.'
   end
 
   private
 
-  def set_playlist
-    @playlist = Playlist.find(params[:playlist_id])
-  end
-
   def set_video
-    @video = @playlist.videos.find(params[:id])
+    @video = Video.find(params[:id])
+    @playlist = @video.playlist
   end
 
   def video_params

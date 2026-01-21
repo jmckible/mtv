@@ -3,17 +3,24 @@ Rails.application.routes.draw do
 
   resources :playlists, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     member do
-      get :play
       post :sync
       post :enrich
       post :clear_cache
     end
-    resources :videos, only: [:edit, :update, :destroy] do
-      member do
-        get :stream
-        post :reprocess
-      end
+    resources :videos, only: [:show], param: :position, controller: 'playlist/videos'
+  end
+
+  # Admin routes at top level - stable URLs, simpler paths
+  resources :videos, only: [:edit, :update, :destroy] do
+    member do
+      get :stream
+      post :reprocess
     end
+  end
+
+  # Custom direct route for play
+  direct :play do |video, options = {}|
+    route_for :playlist_video, video.playlist, video.position, options
   end
 
   # Video stream with chyron overlay

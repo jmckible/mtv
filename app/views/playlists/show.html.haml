@@ -8,10 +8,10 @@
     %h2= @playlist.title
     %p= pluralize(@playlist.videos_count, 'video')
     .playlist-actions
-      = link_to [:play, @playlist], class: 'play-button' do
+      = link_to play_path(@playlist.videos.first), class: 'play-button' do
         = play_icon
         %span Play
-      = link_to play_playlist_path(@playlist, shuffle: true), class: 'play-button' do
+      = link_to play_path(@playlist.videos.first, shuffle: true), class: 'play-button' do
         = shuffle_icon
 
       .kebab-menu
@@ -38,10 +38,10 @@
   .video-list
     - @playlist.videos.each do |video|
       .video-item
-        = link_to play_playlist_path(@playlist, start: video.position), class: 'video-position-link', title: 'Play from here' do
+        = link_to play_path(video), class: 'video-position-link', title: 'Play from here' do
           %span.video-position-number= video.position + 1
           = play_icon(css_class: 'video-position-play')
-        = link_to play_playlist_path(@playlist, start: video.position), class: 'video-item-link' do
+        = link_to play_path(video), class: 'video-item-link' do
           - if video.thumbnail_url
             = image_tag video.thumbnail_url, class: 'thumbnail-small'
           .video-info
@@ -58,9 +58,9 @@
           %button.kebab-menu-trigger{type: 'button', aria_label: 'More options'}
             = kebab_icon
           .kebab-menu-dropdown
-            = link_to [:edit, @playlist, video], class: 'kebab-menu-item' do
+            = link_to [:edit, video], class: 'kebab-menu-item' do
               = edit_icon
               Edit
-            = button_to [:reprocess, @playlist, video], class: 'kebab-menu-item' do
+            = button_to [:reprocess, video], class: 'kebab-menu-item' do
               = refresh_icon
               Reprocess

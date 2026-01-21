@@ -26,12 +26,6 @@ class PlaylistsController < ApplicationController
     end
   end
 
-  def play
-    @playlist = Playlist.find(params[:id])
-    @playlist.touch(:last_played_at)
-    render layout: "player"
-  end
-
   def sync
     @playlist = Playlist.find(params[:id])
     @playlist.sync

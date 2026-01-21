@@ -8,14 +8,22 @@ export default class extends Controller {
     returnUrl: String,
     shuffle: Boolean,
     playlistId: Number,
-    startIndex: Number
+    startIndex: Number,
+    baseUrl: String
   }
 
   connect() {
-    this.currentIndex = this.startIndexValue || 0
     if (this.shuffleValue) {
       this.videosValue = this.shuffleArray(this.videosValue)
+      this.currentIndex = this.videosValue.findIndex(
+        (v) => v.position === this.startIndexValue
+      )
+      if (this.currentIndex < 0) this.currentIndex = 0
+    } else {
+      this.currentIndex = this.startIndexValue || 0
     }
+
+    this.updateUrl()
     this.player = null
     this.chyronTimeout = null
     this.endChyronTimeout = null
@@ -296,6 +304,8 @@ export default class extends Controller {
       return
     }
 
+    this.updateUrl()
+
     if (this.useNativeVideo) {
       await this.loadNativeVideo()
     } else {
@@ -308,6 +318,16 @@ export default class extends Controller {
   exitPlayer() {
     this.exitFullscreen()
     window.location.href = this.returnUrlValue
+  }
+
+  updateUrl() {
+    const video = this.currentVideo
+    if (!video) return
+
+    let url = `${this.baseUrlValue}/${video.position}`
+    if (this.shuffleValue) url += '?shuffle=true'
+
+    history.replaceState({}, '', url)
   }
 
   exit() {
