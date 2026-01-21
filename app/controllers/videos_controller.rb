@@ -15,7 +15,7 @@ class VideosController < ApplicationController
     set_override_flags
     chyron_changed = title_or_artist_changed?
 
-    if @video.update(video_params)
+    if @video.update video_params
       expire_processed_video if chyron_changed
       redirect_to @playlist, notice: 'Video updated.'
     else
@@ -31,14 +31,14 @@ class VideosController < ApplicationController
 
   def reprocess
     expire_processed_video
-    ProcessVideoJob.perform_later(@video.id)
+    ProcessVideoJob.perform_later @video.id
     redirect_to @playlist, notice: 'Video queued for reprocessing.'
   end
 
   private
 
   def set_video
-    @video = Video.find(params[:id])
+    @video = Video.find params[:id]
     @playlist = @video.playlist
   end
 
@@ -60,8 +60,8 @@ class VideosController < ApplicationController
   def expire_processed_video
     return if @video.processed_path.blank?
 
-    path = Video::Processable::STORAGE_DIR.join(@video.processed_path)
-    FileUtils.rm_f(path)
-    @video.update_column(:processed_path, nil)
+    path = Video::Processable::STORAGE_DIR.join @video.processed_path
+    FileUtils.rm_f path
+    @video.update_column :processed_path, nil
   end
 end

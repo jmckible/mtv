@@ -1,17 +1,17 @@
 class StreamsController < ApplicationController
   def show
-    video = Video.find(params[:id])
+    video = Video.find params[:id]
 
     # Check if ready
     unless video.processed? && File.exist?(video.output_path)
       # Queue for processing if not already queued
-      ProcessVideoJob.perform_later(video.id)
-      render json: { status: "processing" }, status: :accepted
+      ProcessVideoJob.perform_later video.id
+      render json: { status: 'processing' }, status: :accepted
       return
     end
 
     # Queue processing of next video in playlist
-    queue_next_video(video)
+    queue_next_video video
 
     # Redirect to static file (proper range request support)
     # Query param busts browser cache when video is reprocessed
@@ -21,12 +21,12 @@ class StreamsController < ApplicationController
   end
 
   def status
-    video = Video.find(params[:id])
+    video = Video.find params[:id]
 
     if video.processed? && File.exist?(video.output_path)
-      render json: { status: "ready" }
+      render json: { status: 'ready' }
     else
-      render json: { status: "processing" }
+      render json: { status: 'processing' }
     end
   end
 
@@ -34,7 +34,7 @@ class StreamsController < ApplicationController
 
   def queue_next_video(current_video)
     next_video = current_video.playlist.videos
-                              .where("position > ?", current_video.position)
+                              .where('position > ?', current_video.position)
                               .order(:position)
                               .first
 
@@ -43,6 +43,6 @@ class StreamsController < ApplicationController
     # Skip if already processed
     return if next_video.processed? && File.exist?(next_video.output_path)
 
-    ProcessVideoJob.perform_later(next_video.id)
+    ProcessVideoJob.perform_later next_video.id
   end
 end
