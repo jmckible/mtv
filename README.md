@@ -1,24 +1,48 @@
-# README
+# MTV
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+YouTube playlist player with mobile AirPlay support.
 
-Things you may want to cover:
+## Features
 
-* Ruby version
+- Import YouTube playlists
+- Metadata enrichment (album/director from YouTube descriptions + MusicBrainz)
+- Server-side video processing with burned-in chyron overlay
+- Mobile native player with AirPlay support
+- Background job processing
 
-* System dependencies
+## Requirements
 
-* Configuration
+- Ruby 3.x
+- Rails 8
+- SQLite
+- ffmpeg
 
-* Database creation
+## Setup
 
-* Database initialization
+    bundle install
+    bin/rails db:migrate
 
-* How to run the test suite
+## Development
 
-* Services (job queues, cache servers, search engines, etc.)
+Use tmux for a persistent dev server:
 
-* Deployment instructions
+    # Start a named session
+    tmux new -s mtv
 
-* ...
+    # Run the dev server (includes web + job worker)
+    bin/dev
+
+    # Detach (server keeps running): Ctrl-b, then d
+
+    # Reattach later
+    tmux attach -t mtv
+
+Key tmux commands (prefix: Ctrl-b):
+- `d` - detach
+- `[` - scroll mode (q to exit)
+- `c` - new window
+- `n`/`p` - next/previous window
+
+## Environment
+
+Requires `YOUTUBE_API_KEY` for playlist import.
