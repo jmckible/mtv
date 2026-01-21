@@ -1,26 +1,17 @@
 Rails.application.routes.draw do
   root "playlists#index"
 
-  resources :playlists, only: [:index, :show, :new, :create, :destroy] do
+  resources :playlists, only: [:index, :show, :new, :create, :edit, :update, :destroy] do
     member do
       get :play
       post :sync
       post :enrich
       post :clear_cache
     end
-    resources :videos, only: [:edit, :update] do
+    resources :videos, only: [:edit, :update, :destroy] do
       member do
         get :stream
       end
-    end
-  end
-
-  namespace :admin do
-    resources :playlists, only: [:index, :show, :edit, :update, :destroy] do
-      member do
-        post :sync
-      end
-      resources :videos, only: [:edit, :update, :destroy]
     end
   end
 

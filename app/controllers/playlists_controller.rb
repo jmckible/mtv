@@ -67,9 +67,28 @@ class PlaylistsController < ApplicationController
     redirect_to @playlist, notice: "Cleared #{cleared} cached videos."
   end
 
+  def edit
+    @playlist = Playlist.find(params[:id])
+  end
+
+  def update
+    @playlist = Playlist.find(params[:id])
+    if @playlist.update(playlist_params)
+      redirect_to @playlist, notice: "Playlist updated."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   def destroy
     @playlist = Playlist.find(params[:id])
     @playlist.destroy
     redirect_to root_path, notice: "Playlist deleted."
+  end
+
+  private
+
+  def playlist_params
+    params.require(:playlist).permit(:title, :thumbnail_url)
   end
 end

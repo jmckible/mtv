@@ -6,9 +6,9 @@ class VideosController < ApplicationController
   end
 
   def stream
-    url = InvidiousClient.new(@video.youtube_video_id).stream_url
+    url = YtDlpClient.new(@video.youtube_video_id).stream_url
     render json: { url: url }
-  rescue InvidiousClient::Error => e
+  rescue YtDlpClient::Error => e
     render json: { error: e.message }, status: :service_unavailable
   end
 
@@ -20,8 +20,14 @@ class VideosController < ApplicationController
       expire_processed_video if chyron_changed
       redirect_to @playlist, notice: "Video updated."
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    expire_processed_video
+    @video.destroy
+    redirect_to @playlist, notice: "Video removed."
   end
 
   private
@@ -50,10 +56,10 @@ class VideosController < ApplicationController
   end
 
   def expire_processed_video
-    return unless @video.processed_path.present?
+    return if @video.processed_path.blank?
 
-    path = VideoProcessor::STORAGE_DIR.join(@video.processed_path)
-    FileUtils.rm_f(path) if File.exist?(path)
+    path = Video::Processable::STORAGE_DIR.join(@video.processed_path)
+    FileUtils.rm_f(path)
     @video.update_column(:processed_path, nil)
   end
 end

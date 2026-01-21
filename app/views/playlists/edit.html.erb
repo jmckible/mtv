@@ -1,9 +1,9 @@
 <div class="admin-header">
   <h1>Edit Playlist</h1>
-  <%= link_to "Back", admin_playlist_path(@playlist), class: "btn btn-secondary" %>
+  <%= link_to "Back", @playlist, class: "btn btn-secondary" %>
 </div>
 
-<%= form_with model: [:admin, @playlist], class: "admin-form" do |f| %>
+<%= form_with model: @playlist, class: "admin-form" do |f| %>
   <div class="field">
     <%= f.label :title %>
     <%= f.text_field :title %>
