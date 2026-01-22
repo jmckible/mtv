@@ -21,13 +21,13 @@
           = link_to "https://www.youtube.com/playlist?list=#{@playlist.youtube_playlist_id}", target: '_blank', rel: 'noopener', class: 'kebab-menu-item' do
             = youtube_icon
             View on YouTube
-          = button_to [:sync, @playlist], class: 'kebab-menu-item' do
+          = button_to [:sync, @playlist], method: :post, class: 'kebab-menu-item' do
             = refresh_icon
             Sync
-          = button_to [:enrich, @playlist], class: 'kebab-menu-item' do
+          = button_to [:enrich, @playlist], method: :post, class: 'kebab-menu-item' do
             = article_icon
             Enrich Metadata
-          = button_to [:clear_cache, @playlist], class: 'kebab-menu-item' do
+          = button_to [:clear_cache, @playlist], method: :post, class: 'kebab-menu-item' do
             = refresh_icon
             Clear Cache
           = button_to @playlist, method: :delete, class: 'kebab-menu-item danger', data: { turbo_confirm: 'Delete this playlist?' } do
