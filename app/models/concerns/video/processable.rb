@@ -49,10 +49,13 @@ module Video::Processable
       "-i", source_url,
       "-vf", build_video_filter(source_url),
       "-c:v", "libx264",
-      "-preset", "medium",
-      "-crf", "23",
+      "-preset", "slow",
+      "-crf", "18",
+      "-profile:v", "high",
+      "-level", "4.0",
+      "-pix_fmt", "yuv420p",
       "-c:a", "aac",
-      "-b:a", "128k",
+      "-b:a", "256k",
       "-movflags", "+faststart",
       output_path.to_s
     ]
