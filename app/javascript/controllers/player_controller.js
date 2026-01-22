@@ -16,10 +16,7 @@ export default class extends Controller {
   connect() {
     if (this.shuffleValue) {
       this.videosValue = this.shuffleArray(this.videosValue)
-      this.currentIndex = this.videosValue.findIndex(
-        (v) => v.position === this.startIndexValue
-      )
-      if (this.currentIndex < 0) this.currentIndex = 0
+      this.currentIndex = 0
     } else {
       this.currentIndex = this.startIndexValue || 0
     }
