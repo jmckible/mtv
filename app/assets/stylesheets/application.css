@@ -721,7 +721,7 @@ a:hover {
   inset: 0;
   background-size: cover;
   background-position: center;
-  filter: blur(20px) brightness(0.4);
+  filter: blur(8px) brightness(0.8);
   transform: scale(1.1);
 }
 
@@ -907,6 +907,52 @@ a:hover {
 
 /* Mobile styles */
 @media (max-width: 640px) {
+  .site-header {
+    padding: 0.5rem 1rem;
+    border-bottom: none;
+  }
+
+  .site-header h1 img {
+    height: 32px;
+  }
+
+  .playlist-hero-banner {
+    height: 180px;
+  }
+
+  .playlist-hero-content {
+    padding: 1rem;
+  }
+
+  .playlist-hero-content h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .playlist-hero-content p {
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .play-button {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+  }
+
+  .play-button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .playlist-actions {
+    gap: 0.75rem;
+  }
+
+  .kebab-menu-trigger {
+    width: 40px;
+    height: 40px;
+  }
+
   .playlist-detail {
     padding: 1rem;
   }

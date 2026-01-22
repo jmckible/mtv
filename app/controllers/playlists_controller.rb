@@ -1,12 +1,12 @@
 class PlaylistsController < ApplicationController
   def index
     @playlists = Playlist.where('videos_count > 0').order(Arel.sql('last_played_at DESC NULLS LAST'))
-    fresh_when @playlists
+    fresh_when @playlists unless Rails.env.development?
   end
 
   def show
     @playlist = Playlist.find params[:id]
-    fresh_when @playlist
+    fresh_when @playlist unless Rails.env.development?
   end
 
   def new
@@ -28,7 +28,7 @@ class PlaylistsController < ApplicationController
 
   def play
     @playlist = Playlist.find params[:id]
-    return if fresh_when @playlist
+    return if !Rails.env.development? && fresh_when(@playlist)
     @playlist.touch :last_played_at
     head :ok
   end
