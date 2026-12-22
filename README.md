@@ -1,5 +1,8 @@
 # MTV
 
+> **Decommissioned 2026-12-22.** Not deployed anywhere; the checkout is in `~/archive/mtv`.
+> Data snapshots and restore steps: `docs/decommissioned.md` in jmckible/drivetrain.
+
 YouTube playlist player with mobile AirPlay support.
 
 ## Features
